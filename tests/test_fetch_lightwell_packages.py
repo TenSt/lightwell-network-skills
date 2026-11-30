@@ -423,6 +423,56 @@ class FetchScriptTest(unittest.TestCase):
         self.assertIn("left-pad\n", text)
         self.assertNotIn("@-", text)
 
+    def test_python_files_calls_the_files_path(self):
+        with credential_env(LW_BEARER_TOKEN="tok"):
+            with patch.object(fetch, "fetch_all", return_value=[]) as fetch_all:
+                with patch.object(
+                    sys,
+                    "argv",
+                    [
+                        "fetch_lightwell_packages.py",
+                        "python-files",
+                        "repo-uuid",
+                        "lightwell-fixture",
+                        "3.0.1+rhlw.2",
+                        "--sort-by",
+                        "filename:desc",
+                    ],
+                ):
+                    with redirect_stdout(io.StringIO()):
+                        fetch.main()
+        self.assertEqual(
+            fetch_all.call_args.args[0],
+            "/repositories/repo-uuid/python_packages/lightwell-fixture/3.0.1%2Brhlw.2/files",
+        )
+        self.assertEqual(fetch_all.call_args.args[2]["sort_by"], "filename:desc")
+
+    def test_python_files_table_leaves_unknown_metadata_blank(self):
+        with redirect_stdout(io.StringIO()) as out:
+            fetch.print_python_files_table(
+                [
+                    {
+                        "filename": "fixture-3.0.1-py3-none-any.whl",
+                        "category": "package",
+                        "packagetype": "bdist_wheel",
+                        "size": 120,
+                        "sha256": "ab" * 32,
+                    },
+                    {
+                        "filename": "notes.txt",
+                        "category": "unknown",
+                        "packagetype": None,
+                        "size": None,
+                        "sha256": None,
+                    },
+                ]
+            )
+        text = out.getvalue()
+        self.assertIn("fixture-3.0.1-py3-none-any.whl", text)
+        self.assertIn("bdist_wheel", text)
+        self.assertIn("notes.txt\tunknown\t\t\t", text)
+        self.assertIn("2 file(s).", text)
+
     def test_terms_command_calls_terms_required(self):
         with credential_env(LW_BEARER_TOKEN="tok"):
             with patch.object(

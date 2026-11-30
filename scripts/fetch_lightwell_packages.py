@@ -488,6 +488,33 @@ def print_python_versions_table(body: dict) -> None:
     print(f"\n{len(versions)} version(s).")
 
 
+def print_python_files_table(rows: list) -> None:
+    """Print Python distribution files. Null metadata stays blank."""
+    if not rows:
+        print("No files found.")
+        return
+
+    def cell(value) -> str:
+        return "" if value is None else str(value)
+
+    header = ["FILENAME", "CATEGORY", "TYPE", "SIZE", "SHA256"]
+    lines = ["\t".join(header)]
+    for row in rows:
+        lines.append(
+            "\t".join(
+                [
+                    cell(row.get("filename")),
+                    cell(row.get("category")),
+                    cell(row.get("packagetype")),
+                    cell(row.get("size")),
+                    cell(row.get("sha256")),
+                ]
+            )
+        )
+    print("\n".join(lines))
+    print(f"\n{len(rows)} file(s).")
+
+
 def print_terms(body: dict) -> None:
     """Print the terms-required check."""
     if body.get("required"):
@@ -1038,6 +1065,23 @@ def main() -> None:
     p_pdet.add_argument("name", help="Python package normalized name.")
     p_pdet.add_argument("version", help="Python package version.")
 
+    p_pfiles = sub.add_parser(
+        "python-files",
+        parents=[common],
+        help="List wheels and source archives for one exact Python package version.",
+    )
+    p_pfiles.add_argument("uuid", help="Repository UUID.")
+    p_pfiles.add_argument("name", help="Python package normalized name.")
+    p_pfiles.add_argument(
+        "version",
+        help="Exact full version, including any Lightwell build suffix such as 3.0.1+rhlw.2.",
+    )
+    p_pfiles.add_argument(
+        "--sort-by",
+        dest="sort_by",
+        help="Order by filename, filename:asc, or filename:desc (default filename:asc).",
+    )
+
     p_nvers = sub.add_parser(
         "npm-versions", parents=[common], help="List versions of a JavaScript package in a repository."
     )
@@ -1292,6 +1336,16 @@ def main() -> None:
             print(json.dumps(body, indent=2))
         else:
             print_detail(body)
+    elif args.command == "python-files":
+        path = (
+            f"/repositories/{_seg(args.uuid)}/python_packages/"
+            f"{_seg(args.name)}/{_seg(args.version)}/files"
+        )
+        rows = fetch_all(path, token, {"sort_by": args.sort_by}, args.limit)
+        if args.json:
+            print(json.dumps(rows, indent=2))
+        else:
+            print_python_files_table(rows)
     elif args.command == "npm-versions":
         path = (
             f"/repositories/{_seg(args.uuid)}/javascript_packages/"

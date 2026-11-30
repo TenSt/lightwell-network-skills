@@ -1,6 +1,6 @@
 ---
 name: network-api
-description: Use when asked to look up, fetch, query, or list Lightwell validated, remediated, or predisclosure package or package-version information from the console.redhat.com Lightwell Network API.
+description: Use when asked to look up, fetch, query, or list Lightwell validated, remediated, or predisclosure package, package-version, or Python package-file information from the console.redhat.com Lightwell Network API.
 user-invocable: true
 ---
 
@@ -14,7 +14,7 @@ Access requires a Red Hat identity that belongs to a group granting the **Reposi
 
 - **API base:** `https://console.redhat.com/api/lightwell/v0.1`
 - **Coverage reports base:** `https://console.redhat.com/api/content-sources/v1.0` until those routes move onto the Lightwell path. The paths stay `/coverage_reports/`.
-- **Endpoints used:** `GET /packages`, `GET /package_versions`, `GET /advisories`, `GET /repositories`, `GET /repositories/{uuid}/packages`, `GET /repositories/{uuid}/java_packages/{group}/{name}[/{version}]`, `GET /repositories/{uuid}/python_packages/{name}[/{version}]`, `GET /repositories/{uuid}/javascript_packages/{scope}/{name}[/{version}]`, `GET /terms/required`, the `/clearinghouse/submissions` operations (list, get, create, CSV create, files, packages, submit, process, download, archive), and `POST /coverage_reports/`, `GET /coverage_reports/{uuid}`, `GET /coverage_reports/{uuid}/packages`
+- **Endpoints used:** `GET /packages`, `GET /package_versions`, `GET /advisories`, `GET /repositories`, `GET /repositories/{uuid}/packages`, `GET /repositories/{uuid}/java_packages/{group}/{name}[/{version}]`, `GET /repositories/{uuid}/python_packages/{name}[/{version}]`, `GET /repositories/{uuid}/python_packages/{name}/{version}/files`, `GET /repositories/{uuid}/javascript_packages/{scope}/{name}[/{version}]`, `GET /terms/required`, the `/clearinghouse/submissions` operations (list, get, create, CSV create, files, packages, submit, process, download, archive), and `POST /coverage_reports/`, `GET /coverage_reports/{uuid}`, `GET /coverage_reports/{uuid}/packages`
 
 ### API spec
 
@@ -168,6 +168,9 @@ python3 scripts/fetch_lightwell_packages.py maven-detail <uuid> <group> <name> <
 python3 scripts/fetch_lightwell_packages.py python-versions <uuid> <name> [--json]
 # Metadata/distributions for one Python version
 python3 scripts/fetch_lightwell_packages.py python-detail <uuid> <name> <version> [--json]
+# Wheels and source archives for one exact Python release
+python3 scripts/fetch_lightwell_packages.py python-files <uuid> <name> <version> \
+    [--sort-by filename|filename:asc|filename:desc] [--limit N] [--json]
 
 # All versions of a JavaScript package. <scope> is the npm scope, such as @types.
 # Unscoped packages use - as the scope.
@@ -176,7 +179,9 @@ python3 scripts/fetch_lightwell_packages.py npm-versions <uuid> <scope> <name> [
 python3 scripts/fetch_lightwell_packages.py npm-detail <uuid> <scope> <name> <version> [--json]
 ```
 
-Get the `<uuid>` from the `repositories` command. These detail endpoints are single-fetch (not paginated).
+Get the `<uuid>` from the `repositories` command. The version and detail endpoints are single-fetch (not paginated). `python-files` is paginated.
+
+`python-files` lists the wheels and source archives for one exact full version, including any Lightwell build suffix such as `3.0.1+rhlw.2`. The script encodes `+` in the path. `--sort-by` orders by filename and defaults to ascending. Each row has the filename, category (`package` or `unknown`), package type, size in bytes, and SHA-256. A missing size, type, or digest is blank. The list does not include download URLs or security artifacts. An unknown release returns **404**.
 
 ### `terms` — check whether Lightwell terms must be accepted
 
@@ -256,6 +261,9 @@ python3 scripts/fetch_lightwell_packages.py maven-versions <uuid> org.springfram
 # Versions of a scoped JavaScript package, then an unscoped one
 python3 scripts/fetch_lightwell_packages.py npm-versions <uuid> @types is-odd
 python3 scripts/fetch_lightwell_packages.py npm-versions <uuid> - left-pad
+
+# Files for one exact Python release, including its build suffix
+python3 scripts/fetch_lightwell_packages.py python-files <uuid> lightwell-fixture 3.0.1+rhlw.2
 ```
 
 ## Filter reference
