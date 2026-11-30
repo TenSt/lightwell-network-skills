@@ -6,6 +6,7 @@ is the catalog. When you add or rename a skill, update the table below in the sa
 | Skill | Type | User-invocable | Description |
 |-------|------|:--------------:|-------------|
 | [network-api](.claude/skills/network-api/SKILL.md) | Reference | ✓ | Look up, fetch, query, or list Lightwell validated, remediated, or predisclosure package, package-version, and advisory information from the `console.redhat.com` Lightwell Network API. |
+| [triage-cve](.claude/skills/triage-cve/SKILL.md) | Technique | ✓ | Decide whether a CVE- or LW- id is fixed in Lightwell, which stream holds the fix, and which CVEs an advisory lists. |
 
 ## Legend
 
