@@ -14,22 +14,22 @@ Credentials, roles, and the 403 / 428 setup live in [network-api](../network-api
 
 ## Find the builds
 
-`--name` is a substring. Keep rows whose `name` is the package the user named. When they also name a Maven group, keep rows with that `group`.
+`--name` is a substring. Keep rows whose `name` is the artifact the user named. A Maven row also has `group`. For advisories, `--package-name` is `group:name`, such as `org.springframework:spring-beans`. `spring-beans` or `jsoup` alone returns no advisories. Python and npm use `name`.
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py package-versions \
   --name spring-beans --json
 ```
 
-Keep a row when its version patches the pinned upstream version:
+A row stores the upstream version in `version` and the Lightwell suffix in `release`. Keep a row whose `version` is the pin. An empty `release` is the validated rebuild of that pin. Read stream markers from `release`. The published build compared with `fixed_versions` is both fields joined:
 
-| Ecosystem | Pin | Builds that patch it |
-|-----------|-----|----------------------|
-| Java | `5.3.39` | `5.3.39.rhlw-00001`, `5.3.39.rhlw-00002-n-00001` |
-| Java, qualifier | `1.2.5.Final` | `1.2.5.Final-rhlw-00001` |
-| Python | `1.2.3` | `1.2.3+rhlw.1`, `1.2.3+rhlw.1.n.1` |
-| Python, existing local | `1.0+upstream.1` | `1.0+upstream.1.rhlw.1` |
-| npm | `1.2.3` | `1.2.4-rhlw.3`, `1.2.4-rhlw.3.n.1` |
+| Ecosystem | `version` | `release` | Published build |
+|-----------|-----------|-----------|-----------------|
+| Java | `5.3.39` | `rhlw-00001` | `5.3.39.rhlw-00001` |
+| Java, qualifier | `1.2.5.Final` | `rhlw-00001` | `1.2.5.Final-rhlw-00001` |
+| Python | `1.2.3` | `rhlw.1` | `1.2.3+rhlw.1` |
+| Python, existing local | `1.0+upstream.1` | `rhlw.1` | `1.0+upstream.1.rhlw.1` |
+| npm | `1.2.3` | `rhlw.3` | `1.2.4-rhlw.3` |
 
 On npm, builds of pin `X.Y.Z` are published as `X.Y.(Z+1)-rhlw…`. Say that when you show them. A higher Java, Python, or npm baseline of the same pin is a later backport. A `.n` / `-n-` build belongs to the baseline it names. Do not pass `--latest-release`.
 
@@ -41,10 +41,10 @@ No matching row means this account's data has no Lightwell build of that pin. Sa
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39 --json
+  --package-name org.springframework:spring-beans --package-version 5.3.39 --json
 ```
 
-Give a build the advisories whose `fixed_versions` contains that build's full version string. `package_version` on the advisory is the upstream pin. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array. No matching advisory means there is no CVE list for that build. Passing the full build as `--package-version` returns nothing and is the wrong query.
+Give a build the advisories whose `fixed_versions` contains the published build from the table above. Do not match `fixed_versions` against `version` alone. `package_version` on the advisory is the upstream pin. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array. No matching advisory means there is no CVE list for that build. Passing the full build as `--package-version` returns nothing and is the wrong query.
 
 ## How to answer
 

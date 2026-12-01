@@ -991,7 +991,12 @@ def main() -> None:
 
     p_adv = sub.add_parser("advisories", parents=[common], help="List Lightwell security advisories.")
     p_adv.add_argument("--repository", help="Filter by repository name.")
-    p_adv.add_argument("--package-name", dest="package_name", help="Package name (exact).")
+    p_adv.add_argument(
+        "--package-name",
+        dest="package_name",
+        help="Package name (exact). Maven advisories use group:artifact, "
+        "such as org.springframework:spring-beans.",
+    )
     p_adv.add_argument(
         "--package-version",
         dest="package_version",

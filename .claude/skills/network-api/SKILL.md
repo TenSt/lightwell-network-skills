@@ -139,7 +139,7 @@ python3 scripts/fetch_lightwell_packages.py advisories \
     [--cve-id CVE-YYYY-NNNN] [--latest-release] [--limit N] [--json]
 ```
 
-`--advisory-id` is an exact advisory id. `--name` is deprecated: it is a substring match on the advisory id or upstream ids. `--package-version` is the upstream version, exact. A Lightwell build such as `5.3.39.rhlw-00001` or `1.2.3+rhlw.1` is not a value for that filter. Those builds are listed on each advisory in `fixed_versions`. Query the upstream version, then keep advisories whose `fixed_versions` contains the build. `--latest-release` returns only advisories from the highest Lightwell rebuild (baseline → novel → hotfix) of the package/version, and requires `--package-name` and `--package-version`.
+`--advisory-id` is an exact advisory id. `--name` is deprecated: it is a substring match on the advisory id or upstream ids. `--package-name` is exact. For Maven it is `group:artifact`, such as `org.springframework:spring-beans`. The artifact alone (`spring-beans`, `jsoup`) matches no advisories. `--package-version` is the upstream version, exact. A Lightwell build such as `5.3.39.rhlw-00001` or `1.2.3+rhlw.1` is not a value for that filter. Those builds are listed on each advisory in `fixed_versions`. On a package-version row, `version` is the upstream version and `release` is the Lightwell suffix. Join them before comparing to `fixed_versions`: Java `5.3.39` and `rhlw-00001` make `5.3.39.rhlw-00001` (`1.2.5.Final` and `rhlw-00001` make `1.2.5.Final-rhlw-00001`); Python `1.2.3` and `rhlw.1` make `1.2.3+rhlw.1` (`1.0+upstream.1` and `rhlw.1` make `1.0+upstream.1.rhlw.1`); npm `1.2.3` and `rhlw.3` make `1.2.4-rhlw.3`. An empty `release` is the upstream version itself. `--latest-release` returns only advisories from the highest Lightwell rebuild (baseline → novel → hotfix) of the package/version, and requires `--package-name` and `--package-version`.
 
 ### `repositories` — list Lightwell repositories
 
@@ -252,7 +252,7 @@ python3 scripts/fetch_lightwell_packages.py package-versions --name spring-beans
 python3 scripts/fetch_lightwell_packages.py packages --name jackson --json
 
 # Advisories for an upstream version. Match a Lightwell build in fixed_versions.
-python3 scripts/fetch_lightwell_packages.py advisories --package-name spring-beans --package-version 5.3.17 --severity-min critical
+python3 scripts/fetch_lightwell_packages.py advisories --package-name org.springframework:spring-beans --package-version 5.3.17 --severity-min critical
 
 # List maven repositories, then drill into one
 python3 scripts/fetch_lightwell_packages.py repositories --content-type maven

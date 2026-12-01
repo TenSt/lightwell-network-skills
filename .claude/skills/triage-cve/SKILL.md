@@ -71,11 +71,13 @@ Encodings:
 
 The `--security-level` you queried is the repository stream. When the parsed tier and that stream disagree, report both.
 
+A package-version row does not store the published build in `version`. `version` is the upstream version. `release` is the Lightwell suffix. Read the stream markers above from `release`, and from the joined build for npm because the patch bump is not in `release`. Join the fields the same way before comparing them to `fixed_versions`: Java `5.3.39` and `rhlw-00001` make `5.3.39.rhlw-00001` (`1.2.5.Final` joins with `-`); Python `1.2.3` and `rhlw.1` make `1.2.3+rhlw.1`; npm `1.2.3` and `rhlw.3` make `1.2.4-rhlw.3`. An empty `release` is the upstream version itself.
+
 ## Read the advisory
 
-Each advisory is one cumulative release. `package_version` is the upstream version. The Lightwell builds that release fixes are in `fixed_versions`.
+Each advisory is one cumulative release. `package_version` is the upstream version. The Lightwell builds that release fixes are in `fixed_versions`. For Maven, `package_name` is `group:artifact`. Compare it with `group` and `name` on the version row, not with `name` alone.
 
-Join an advisory to a version row when the package name matches and `fixed_versions` contains that row's `version`. Do not join on `package_version`. A version row of `5.3.39.rhlw-00001` matches an advisory queried for upstream `5.3.39` whose `fixed_versions` lists that build.
+Join an advisory to a version row when the package name matches and `fixed_versions` contains the build joined from that row's `version` and `release`. Do not join on `package_version`, and do not match `fixed_versions` against `version` alone. A row with `version` `5.3.39` and `release` `rhlw-00001` matches an advisory whose `fixed_versions` lists `5.3.39.rhlw-00001`.
 
 `upstream` is the list of CVE ids that release addresses. Quote the id the user asked about when it is in the list, and name the other ids as the rest of that cumulative build. Also report `advisory_id`, `severity`, `summary`, and `fixed_versions`.
 
