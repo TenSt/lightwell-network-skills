@@ -24,14 +24,14 @@ A baseline number is not a release by itself. `rhlw-0001` and `rhlw-0002` are ba
 
 Java counters are zero-padded. `rhlw-00001` is baseline 1. Python and npm use the bare number: `rhlw.1`. On npm, `5.3.40-rhlw.1` patches `5.3.39`, not `5.3.40`. Say that when you show an npm version.
 
-When the user names a package and two baselines, list versions first and keep rows whose `name` is the package they named. `--name` is a substring.
+When the user names a package and two baselines, list versions first and keep rows whose `name` is the artifact they named. `--name` is a substring. A package-version row stores the upstream version in `version` and the Lightwell suffix in `release`. Match the baseline in `release`, not in `version`. The published build is `version` and `release` joined: Java `5.3.39` and `rhlw-00001` make `5.3.39.rhlw-00001` (`1.2.5.Final` joins with `-`); Python `1.2.3` and `rhlw.1` make `1.2.3+rhlw.1`; npm `1.2.3` and `rhlw.1` make `1.2.4-rhlw.1`. For a Maven advisory, `--package-name` is `group:name`, such as `org.springframework:spring-beans`. The artifact alone returns no advisories.
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py package-versions \
   --name spring-beans --json
 ```
 
-Match the baseline number inside the version string, using the encoding for that ecosystem. When more than one upstream version has that baseline, list the full version strings and stop. Do not pick one.
+Match the baseline number inside `release`, using the encoding for that ecosystem. When more than one upstream `version` has that baseline, list the published builds and stop. Do not pick one.
 
 The later version is the one that sorts higher in that ecosystem: a higher baseline supersedes a lower one, and a plain baseline supersedes `.n` builds of an earlier baseline. Compare the two versions the user named. Do not pass `--latest-release`.
 
@@ -41,10 +41,10 @@ The later version is the one that sorts higher in that ecosystem: a higher basel
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39 --json
+  --package-name org.springframework:spring-beans --package-version 5.3.39 --json
 ```
 
-Keep an advisory for a build only when `fixed_versions` contains that full build string. `package_version` on the advisory is the upstream version. Read `advisory_id`, `severity`, `summary`, `fixed_versions`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array.
+Keep an advisory for a build only when `fixed_versions` contains the published build joined from `version` and `release`. Do not match `fixed_versions` against `version` alone. `package_version` on the advisory is the upstream version. Read `advisory_id`, `severity`, `summary`, `fixed_versions`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array.
 
 No advisory whose `fixed_versions` contains the build means this account's data has no CVE list for it. Passing the full build as `--package-version` returns nothing and is the wrong query. Do not invent ids.
 

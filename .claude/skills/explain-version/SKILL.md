@@ -44,13 +44,13 @@ After `rhlw`, read the markers in this order. `xp` as its own segment (`-xp-` or
 
 ## CVE list
 
-Ask for the package name when the user did not give one. The version string has no CVE ids.
+Ask for the package name when the user did not give one. The version string has no CVE ids. For Maven, `--package-name` is `group:artifact`, such as `org.springframework:spring-beans`. The artifact alone returns no advisories. When the user names only the artifact, take `group` from a `package-versions` row and query `group:name`. On that row, `version` is the upstream version and `release` is the Lightwell suffix. The full build in `fixed_versions` is those fields joined, as in [network-api](../network-api/SKILL.md).
 
 `--package-version` filters by the upstream version, not the Lightwell build. Pass the upstream version parsed above (`5.3.39` for `5.3.39.rhlw-00003-n-00001`, `1.2.3` for `1.2.4-rhlw.3`).
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39 --json
+  --package-name org.springframework:spring-beans --package-version 5.3.39 --json
 ```
 
 Keep an advisory only when `fixed_versions` contains the full build string. `package_version` on the advisory is the upstream version. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` is the CVE list for that release. An `LW-` novel is not in that array. No matching advisory means this account's data has no CVE list for that build. Passing the full build as `--package-version` returns nothing and is the wrong query. Do not invent ids, and do not recommend a version.
