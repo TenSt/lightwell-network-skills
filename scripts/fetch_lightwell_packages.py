@@ -993,7 +993,10 @@ def main() -> None:
     p_adv.add_argument("--repository", help="Filter by repository name.")
     p_adv.add_argument("--package-name", dest="package_name", help="Package name (exact).")
     p_adv.add_argument(
-        "--package-version", dest="package_version", help="Package version (exact)."
+        "--package-version",
+        dest="package_version",
+        help="Upstream package version (exact). Lightwell builds are listed in "
+        "fixed_versions, not matched by this filter.",
     )
     p_adv.add_argument(
         "--advisory-id",

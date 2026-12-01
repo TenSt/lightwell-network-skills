@@ -139,7 +139,7 @@ python3 scripts/fetch_lightwell_packages.py advisories \
     [--cve-id CVE-YYYY-NNNN] [--latest-release] [--limit N] [--json]
 ```
 
-`--advisory-id` is an exact advisory id. `--name` is deprecated: it is a substring match on the advisory id or upstream ids. `--latest-release` returns only advisories from the highest Lightwell rebuild (baseline → novel → hotfix) of a package/version, and requires `--package-name` and `--package-version`.
+`--advisory-id` is an exact advisory id. `--name` is deprecated: it is a substring match on the advisory id or upstream ids. `--package-version` is the upstream version, exact. A Lightwell build such as `5.3.39.rhlw-00001` or `1.2.3+rhlw.1` is not a value for that filter. Those builds are listed on each advisory in `fixed_versions`. Query the upstream version, then keep advisories whose `fixed_versions` contains the build. `--latest-release` returns only advisories from the highest Lightwell rebuild (baseline → novel → hotfix) of the package/version, and requires `--package-name` and `--package-version`.
 
 ### `repositories` — list Lightwell repositories
 
@@ -251,7 +251,7 @@ python3 scripts/fetch_lightwell_packages.py package-versions --name spring-beans
 # Raw JSON for scripting
 python3 scripts/fetch_lightwell_packages.py packages --name jackson --json
 
-# Critical advisories for a specific package version
+# Advisories for an upstream version. Match a Lightwell build in fixed_versions.
 python3 scripts/fetch_lightwell_packages.py advisories --package-name spring-beans --package-version 5.3.17 --severity-min critical
 
 # List maven repositories, then drill into one
