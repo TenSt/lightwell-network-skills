@@ -46,9 +46,11 @@ After `rhlw`, read the markers in this order. `xp` as its own segment (`-xp-` or
 
 Ask for the package name when the user did not give one. The version string has no CVE ids.
 
+`--package-version` filters by the upstream version, not the Lightwell build. Pass the upstream version parsed above (`5.3.39` for `5.3.39.rhlw-00003-n-00001`, `1.2.3` for `1.2.4-rhlw.3`).
+
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39.rhlw-00003-n-00001 --json
+  --package-name spring-beans --package-version 5.3.39 --json
 ```
 
-Use the version string exactly as published. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` is the CVE list for that release. An `LW-` novel is not in that array. No advisory means this account's data has no CVE list for that version. Say that. Do not invent ids, and do not recommend a version.
+Keep an advisory only when `fixed_versions` contains the full build string. `package_version` on the advisory is the upstream version. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` is the CVE list for that release. An `LW-` novel is not in that array. No matching advisory means this account's data has no CVE list for that build. Passing the full build as `--package-version` returns nothing and is the wrong query. Do not invent ids, and do not recommend a version.

@@ -73,7 +73,9 @@ The `--security-level` you queried is the repository stream. When the parsed tie
 
 ## Read the advisory
 
-Each advisory is one cumulative release of one package version. Join it to a version row on `package_name` and `package_version`.
+Each advisory is one cumulative release. `package_version` is the upstream version. The Lightwell builds that release fixes are in `fixed_versions`.
+
+Join an advisory to a version row when the package name matches and `fixed_versions` contains that row's `version`. Do not join on `package_version`. A version row of `5.3.39.rhlw-00001` matches an advisory queried for upstream `5.3.39` whose `fixed_versions` lists that build.
 
 `upstream` is the list of CVE ids that release addresses. Quote the id the user asked about when it is in the list, and name the other ids as the rest of that cumulative build. Also report `advisory_id`, `severity`, `summary`, and `fixed_versions`.
 

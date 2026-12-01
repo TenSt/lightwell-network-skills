@@ -37,14 +37,14 @@ No matching row means this account's data has no Lightwell build of that pin. Sa
 
 ## CVE list for each build
 
-Run one advisory query per matching version. Use the exact `name` and `version` from the row.
+`--package-version` filters by the upstream pin, not the Lightwell build. Query the pin once. For an npm pin `1.2.3`, that value is still `1.2.3`, even though the builds are named `1.2.4-rhlw…`.
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39.rhlw-00001 --json
+  --package-name spring-beans --package-version 5.3.39 --json
 ```
 
-Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array. No advisory means there is no CVE list for that version.
+Give a build the advisories whose `fixed_versions` contains that build's full version string. `package_version` on the advisory is the upstream pin. Read `advisory_id`, `severity`, `summary`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array. No matching advisory means there is no CVE list for that build. Passing the full build as `--package-version` returns nothing and is the wrong query.
 
 ## How to answer
 

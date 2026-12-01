@@ -37,19 +37,16 @@ The later version is the one that sorts higher in that ecosystem: a higher basel
 
 ## Query the advisories
 
-Use the exact `name` and `version` from the version rows. Run one command per version.
+`--package-version` filters by the upstream version, not the Lightwell build. Pass the upstream version parsed from the build: `5.3.39` for `5.3.39.rhlw-00001`, and `1.2.3` for `1.2.4-rhlw.3`. Two builds of the same upstream share one query.
 
 ```bash
 python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39.rhlw-00001 --json
-
-python3 scripts/fetch_lightwell_packages.py advisories \
-  --package-name spring-beans --package-version 5.3.39.rhlw-00002 --json
+  --package-name spring-beans --package-version 5.3.39 --json
 ```
 
-Read `advisory_id`, `severity`, `summary`, `fixed_versions`, and `upstream` from each result. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array.
+Keep an advisory for a build only when `fixed_versions` contains that full build string. `package_version` on the advisory is the upstream version. Read `advisory_id`, `severity`, `summary`, `fixed_versions`, and `upstream`. `upstream` holds upstream CVE ids. An `LW-` novel is not in that array.
 
-No advisory for a version means this account's data has no CVE list for it. Say that. Do not invent ids.
+No advisory whose `fixed_versions` contains the build means this account's data has no CVE list for it. Passing the full build as `--package-version` returns nothing and is the wrong query. Do not invent ids.
 
 ## How to answer
 
