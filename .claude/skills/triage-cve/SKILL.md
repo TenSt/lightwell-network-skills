@@ -46,7 +46,7 @@ python3 scripts/fetch_lightwell_packages.py advisories \
 
 Do not pass `--latest-release`. That filter uses an older baseline / novel / hotfix ordering and hides the other builds.
 
-`resolves_cve`, `vulnerable_to_cve`, and `cve_id` are documented as CVE ids. When the id is `LW-…` and a call is rejected, say so. Do not invent versions for that id.
+`resolves_cve`, `vulnerable_to_cve`, and `cve_id` are documented as CVE ids. The script also sends `resolves_cve_id` and `vulnerable_to_cve_id` with the same value. A backend that reads only one spelling still filters. When the id is `LW-…` and a call is rejected, say so. Do not invent versions for that id. Do not treat an unfiltered version list as the builds that fix the id or remain vulnerable to it.
 
 An empty `predisclosure` result can mean the account lacks the predisclosure entitlement. For an `LW-` id, say the fix is not visible to this account or is not published. Do not call that "not a novel" or "not fixed."
 

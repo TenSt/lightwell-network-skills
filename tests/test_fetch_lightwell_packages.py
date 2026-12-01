@@ -319,6 +319,22 @@ class FetchScriptTest(unittest.TestCase):
                 {"demo": "true"},
             ),
             (
+                [
+                    "package-versions",
+                    "--resolves-cve",
+                    "CVE-2024-1",
+                    "--vulnerable-to-cve",
+                    "CVE-2024-2",
+                ],
+                "/package_versions",
+                {
+                    "resolves_cve": "CVE-2024-1",
+                    "resolves_cve_id": "CVE-2024-1",
+                    "vulnerable_to_cve": "CVE-2024-2",
+                    "vulnerable_to_cve_id": "CVE-2024-2",
+                },
+            ),
+            (
                 ["advisories", "--advisory-id", "RHSA-2024:1234"],
                 "/advisories",
                 {"advisory_id": "RHSA-2024:1234"},
