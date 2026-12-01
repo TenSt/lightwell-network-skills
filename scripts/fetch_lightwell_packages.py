@@ -1260,7 +1260,9 @@ def main() -> None:
             "name": args.name,
             "security_level": args.security_level,
             "resolves_cve": args.resolves_cve,
+            "resolves_cve_id": args.resolves_cve,
             "vulnerable_to_cve": args.vulnerable_to_cve,
+            "vulnerable_to_cve_id": args.vulnerable_to_cve,
             "demo": "true" if args.demo else None,
         }
         rows = fetch_all("/package_versions", token, filters, args.limit)

@@ -129,6 +129,8 @@ python3 scripts/fetch_lightwell_packages.py package-versions \
     [--demo] [--limit N] [--json]
 ```
 
+`--resolves-cve` and `--vulnerable-to-cve` are sent as both `resolves_cve` and `resolves_cve_id`, and as both `vulnerable_to_cve` and `vulnerable_to_cve_id`. The published spec names the filters without `_id`. A backend that only reads the `_id` names ignores the other spelling and returns every version.
+
 ### `advisories` — list security advisories
 
 ```bash
@@ -277,8 +279,8 @@ python3 scripts/fetch_lightwell_packages.py python-files <uuid> lightwell-fixtur
 | `--search` | ✓ | | Name or group/scope substring |
 | `--sort-by` | ✓ | | `group/name`, `name`, `scope/name`, `last_publication`; optional `:asc` or `:desc` (default asc) |
 | `--demo` | ✓ | ✓ | Demo repositories instead of production |
-| `--resolves-cve` | | ✓ | Versions that fix this CVE |
-| `--vulnerable-to-cve` | | ✓ | Versions still vulnerable to this CVE |
+| `--resolves-cve` | | ✓ | Versions that fix this CVE. Also sent as `resolves_cve_id`. |
+| `--vulnerable-to-cve` | | ✓ | Versions still vulnerable to this CVE. Also sent as `vulnerable_to_cve_id`. |
 | `--limit` | ✓ | ✓ | Caps total results (default: all, paginated) |
 
 `packages --sort-by` accepts those fields. `repo-packages --sort-by` accepts `name` (default asc) and `last_updated` (default desc), with the same `:asc` or `:desc` suffix.
