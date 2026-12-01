@@ -1,6 +1,6 @@
 ---
 name: network-api
-description: Use when asked to look up, fetch, query, or list Lightwell validated, remediated, or predisclosure package, package-version, or Python package-file information from the console.redhat.com Lightwell Network API.
+description: Use when asked to look up, fetch, query, or list Lightwell validated, remediated, or predisclosure packages, package versions, Python package files, advisories, terms, clearinghouse submissions, or coverage reports from the console.redhat.com Lightwell Network API.
 user-invocable: true
 ---
 
